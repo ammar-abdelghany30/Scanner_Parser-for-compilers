@@ -1,4 +1,4 @@
-// main.cpp - entry point and output formatting for the TINY scanner project.
+// scanner_main.cpp - command-line entry point for the TINY scanner.
 //
 // Usage:
 //   scanner                      (asks for the input/output file names)
@@ -9,7 +9,7 @@
 //               e.g.   x , IDENTIFIER
 //                      := , ASSIGN
 //                      4 , NUMBER
-// Screen      : warnings for ERROR_TOKENs (bad characters / malformed words);
+// Screen      : warnings for invalid tokens (bad characters / malformed words);
 //               these are NOT written to the output file.
 
 #include <fstream>
@@ -34,9 +34,9 @@ static void writeToken(std::ostream& os, const Token& tok) {
 }
 
 // Warning printed on screen for an invalid token.
-static void warnError(const Token& tok, int line) {
-    std::cout << "[Warning] Line " << line
-              << ": invalid token '" << tok.value << "' (skipped)\n";
+static void warnError(const ScanWarning& w) {
+    std::cout << "[Warning] Line " << w.line
+              << ": invalid token '" << w.text << "' (skipped)\n";
 }
 
 int main(int argc, char* argv[]) {
@@ -67,29 +67,16 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    Scanner scanner(source);
-    int tokenCount = 0;
-    int errorCount = 0;
+    // The scanning loop now lives in scanSource (scanner.cpp), so the GUI can reuse it.
+    ScanResult result = scanSource(source);
 
-    while (true) {
-        Token tok = scanner.getToken();
-
-        if (tok.type == TokenType::END_OF_FILE) break;
-
-        if (tok.type == TokenType::ERROR_TOKEN) {
-            warnError(tok, scanner.line());
-            ++errorCount;
-            continue;
-        }
-
-        writeToken(out, tok);
-        ++tokenCount;
-    }
-
+    for (const Token& tok : result.tokens) writeToken(out, tok);
     out.close();
 
-    std::cout << "\nScanning finished: " << tokenCount << " token(s) written to '"
-              << outputPath << "', " << errorCount << " warning(s).\n";
+    for (const ScanWarning& w : result.warnings) warnError(w);
+
+    std::cout << "\nScanning finished: " << result.tokens.size() << " token(s) written to '"
+              << outputPath << "', " << result.warnings.size() << " warning(s).\n";
 
     // Keep the console open when the exe is double-clicked on Windows.
     if (argc < 2) {

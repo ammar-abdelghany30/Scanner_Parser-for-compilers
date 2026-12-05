@@ -106,4 +106,18 @@ Token Scanner::getToken() {
 }
 
 
+ScanResult scanSource(const std::string& source) {
+    Scanner s(source);
+    ScanResult r;
+    while (true) {
+        Token t = s.getToken();
+        if (t.type == TokenType::END_OF_FILE) break;
+        if (t.type == TokenType::ERROR_TOKEN) { r.warnings.push_back({t.value, s.line()}); continue; }
+        r.tokens.push_back(t);
+    }
+    return r;
+}
+
+
+
 

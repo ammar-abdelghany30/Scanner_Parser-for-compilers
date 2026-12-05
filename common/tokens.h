@@ -8,8 +8,8 @@ enum class TokenType {
     IDENTIFIER, ASSIGN, READ, WRITE,
     LESSTHAN, EQUAL, PLUS, MINUS, MULT, DIV,
     OPENBRACKET, CLOSEDBRACKET, NUMBER,
-    END_OF_FILE,   // internal: tells main.cpp the input is finished
-    ERROR_TOKEN    // internal: bad character, reported on screen only
+    END_OF_FILE,   // internal: tells the caller the input is finished
+    ERROR_TOKEN    // internal: bad character, reported as a warning only
 };
 
 struct Token {
@@ -20,9 +20,12 @@ struct Token {
 // "IDENTIFIER" for TokenType::IDENTIFIER, etc.
 std::string typeToString(TokenType type);
 
+// The reverse: "IDENTIFIER" -> TokenType::IDENTIFIER. Case-sensitive.
+// Returns false (and leaves 'out' untouched) if the name is not a real token type.
+// END_OF_FILE and ERROR_TOKEN are internal, so they are rejected too.
+bool stringToType(const std::string& name, TokenType& out);
+
 // Returns the keyword's type, or IDENTIFIER if the word is not a keyword.
 TokenType lookupKeyword(const std::string& word);
 
 #endif
-
-

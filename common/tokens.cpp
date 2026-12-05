@@ -1,4 +1,5 @@
 #include "tokens.h"
+#include <cctype>
 #include <map>
 
 std::string typeToString(TokenType type) {
@@ -27,6 +28,36 @@ std::string typeToString(TokenType type) {
         case TokenType::ERROR_TOKEN:   return "ERROR_TOKEN";
     }
     return "UNKNOWN";
+}
+
+bool stringToType(const std::string& name, TokenType& out) {
+    static const std::map<std::string, TokenType> types = {
+        {"SEMICOLON",     TokenType::SEMICOLON},
+        {"IF",            TokenType::IF},
+        {"ELSE",          TokenType::ELSE},
+        {"THEN",          TokenType::THEN},
+        {"END",           TokenType::END},
+        {"REPEAT",        TokenType::REPEAT},
+        {"UNTIL",         TokenType::UNTIL},
+        {"IDENTIFIER",    TokenType::IDENTIFIER},
+        {"ASSIGN",        TokenType::ASSIGN},
+        {"READ",          TokenType::READ},
+        {"WRITE",         TokenType::WRITE},
+        {"LESSTHAN",      TokenType::LESSTHAN},
+        {"EQUAL",         TokenType::EQUAL},
+        {"PLUS",          TokenType::PLUS},
+        {"MINUS",         TokenType::MINUS},
+        {"MULT",          TokenType::MULT},
+        {"DIV",           TokenType::DIV},
+        {"OPENBRACKET",   TokenType::OPENBRACKET},
+        {"CLOSEDBRACKET", TokenType::CLOSEDBRACKET},
+        {"NUMBER",        TokenType::NUMBER}
+    };
+
+    auto it = types.find(name);
+    if (it == types.end()) return false;
+    out = it->second;
+    return true;
 }
 
 TokenType lookupKeyword(const std::string& word) {

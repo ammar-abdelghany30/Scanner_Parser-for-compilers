@@ -3,7 +3,10 @@
 
 #include <string>
 #include "tokens.h"
-
+#include <vector>
+struct ScanWarning { std::string text; int line; };
+struct ScanResult  { std::vector<Token> tokens; std::vector<ScanWarning> warnings; };
+ScanResult scanSource(const std::string& source);
 class Scanner {
 public:
     explicit Scanner(const std::string& source);
