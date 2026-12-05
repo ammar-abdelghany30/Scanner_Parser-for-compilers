@@ -361,18 +361,6 @@ Testers should write their cases **from the course document** (what must be acce
 
 The GUI and the drawing start on day 1, not at the end.
 
-## Timeline
-
-| Dates | Work |
-|---|---|
-| Dec 5-6 | Freeze contracts. EBNF. Empty GUI window compiling. Layout started on the hard-coded tree |
-| Dec 7-9 | Parser and token reader. Tree drawing. GUI shell |
-| Dec 9-11 | Integration |
-| Dec 10-13 | Testing and fixes |
-| Dec 12-14 | Report and screenshots |
-| Dec 14 | Freeze, build the exe, test on a clean machine |
-| Dec 15 | Submit (buffer day) |
-
 ## Working agreements
 
 1. **Frozen files:** `common/tokens.h`, `common/ast.h`, and the parser's public headers change only after the leader announces it to the team. A rename in one of them breaks three pairs at once.
