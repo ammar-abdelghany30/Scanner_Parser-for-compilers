@@ -1,6 +1,1 @@
-{ sample program }
-read x;
-IF x < 10 Then
-  write x + @
-end
-
+abc1 12x aar12you write good
