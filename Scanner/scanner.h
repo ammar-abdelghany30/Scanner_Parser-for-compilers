@@ -2,7 +2,7 @@
 #define SCANNER_H
 
 #include <string>
-#include "tokens.h"
+#include "../common/tokens.h"
 #include <vector>
 struct ScanWarning { std::string text; int line; };
 struct ScanResult  { std::vector<Token> tokens; std::vector<ScanWarning> warnings; };

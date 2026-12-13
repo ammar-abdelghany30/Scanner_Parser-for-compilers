@@ -10,6 +10,10 @@
 #include "../Scanner/scanner.h"
 #include "../common/ast.h"
 #include "../common/tokens.h"
+#include "../Parser/parser.h"
+#include "../Parser/token_reader.h"
+#include "../tree/tree_draw.h"
+#include "../tree/tree_layout.h"
 
 #include <algorithm>
 #include <cctype>
