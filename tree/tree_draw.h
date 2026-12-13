@@ -16,7 +16,8 @@
 #include "../common/ast.h"
 
 // Draws statement rectangles, expression ellipses, child connectors and
-// sibling connectors at the supplied device-coordinate origin.
-void drawTree(HDC dc, const TreeNode* root, int originX = 0, int originY = 0);
+// sibling connectors with a device-coordinate origin and uniform scale.
+void drawTree(HDC dc, const TreeNode* root, int originX = 0, int originY = 0,
+              float scale = 1.0f);
 
 #endif

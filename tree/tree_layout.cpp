@@ -6,52 +6,73 @@
 namespace {
 constexpr int kNodeWidth = 130;
 constexpr int kNodeHeight = 48;
-constexpr int kHorizontalGap = 38;
-constexpr int kVerticalGap = 80;
+constexpr int kHorizontalGap = 18;
+constexpr int kVerticalGap = 40;
 constexpr int kMargin = 24;
 
 std::unordered_map<const TreeNode*, TreePoint> g_positions;
+std::unordered_map<const TreeNode*, int> g_subtreeWidths;
 int g_width = 0;
 int g_height = 0;
-int g_nextLeafX = kMargin;
 
-void placeSequence(const TreeNode* sequence, int depth) {
+int measureNode(const TreeNode* node);
+
+int measureSequence(const TreeNode* sequence) {
+    int width = 0;
     for (const TreeNode* node = sequence; node; node = node->sibling) {
-        int firstChildX = -1;
-        int lastChildX = -1;
+        if (width > 0) width += kHorizontalGap;
+        width += measureNode(node);
+    }
+    return width;
+}
+
+int measureNode(const TreeNode* node) {
+    int childrenWidth = 0;
+    for (const TreeNode* child : node->child) {
+        if (!child) continue;
+        if (childrenWidth > 0) childrenWidth += kHorizontalGap;
+        childrenWidth += measureSequence(child);
+    }
+    const int width = std::max(kNodeWidth, childrenWidth);
+    g_subtreeWidths[node] = width;
+    return width;
+}
+
+void placeSequence(const TreeNode* sequence, int depth, int left) {
+    for (const TreeNode* node = sequence; node; node = node->sibling) {
+        const int subtreeWidth = g_subtreeWidths[node];
+        int childrenWidth = 0;
         for (const TreeNode* child : node->child) {
             if (!child) continue;
-            const int before = g_nextLeafX;
-            placeSequence(child, depth + 1);
-            if (firstChildX < 0) firstChildX = before;
-            lastChildX = g_nextLeafX - kHorizontalGap;
+            if (childrenWidth > 0) childrenWidth += kHorizontalGap;
+            childrenWidth += measureSequence(child);
         }
 
-        int x;
-        if (firstChildX >= 0) {
-            x = (firstChildX + lastChildX) / 2;
-            // Keep the parent centered over its children without making it
-            // collide with preceding nodes in the same sequence.
-            x = std::max(x, g_nextLeafX);
-            g_nextLeafX = x + kNodeWidth + kHorizontalGap;
-        } else {
-            x = g_nextLeafX;
-            g_nextLeafX += kNodeWidth + kHorizontalGap;
+        int childLeft = left + (subtreeWidth - childrenWidth) / 2;
+        for (const TreeNode* child : node->child) {
+            if (!child) continue;
+            placeSequence(child, depth + 1, childLeft);
+            childLeft += measureSequence(child) + kHorizontalGap;
         }
 
+        const int x = left + (subtreeWidth - kNodeWidth) / 2;
         const int y = kMargin + depth * (kNodeHeight + kVerticalGap);
         g_positions[node] = {x, y};
         g_width = std::max(g_width, x + kNodeWidth + kMargin);
         g_height = std::max(g_height, y + kNodeHeight + kMargin);
+        left += subtreeWidth + kHorizontalGap;
     }
 }
 }
 
 void layoutTree(const TreeNode* root) {
     g_positions.clear();
+    g_subtreeWidths.clear();
     g_width = g_height = 0;
-    g_nextLeafX = kMargin;
-    if (root) placeSequence(root, 0);
+    if (root) {
+        measureSequence(root);
+        placeSequence(root, 0, kMargin);
+    }
 }
 
 bool getTreeNodePosition(const TreeNode* node, TreePoint& position) {
