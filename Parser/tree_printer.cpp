@@ -18,15 +18,42 @@ std::string formatNodeLine(const TreeNode* node) {
     return "Unknown";
 }
 
+void writeIndented(const TreeNode* node, int indent, std::ostringstream& out);
+
+void writeSpaces(int indent, std::ostringstream& out) {
+    for (int i = 0; i < indent; ++i) {
+        out << "  ";
+    }
+}
+
+// Prints "Heading:" and then the part below it, one level deeper.
+void writePart(const TreeNode* part, const char* heading, int indent,
+               std::ostringstream& out) {
+    if (part == nullptr) {
+        return;
+    }
+    writeSpaces(indent, out);
+    out << heading << ":\n";
+    writeIndented(part, indent + 1, out);
+}
+
 void writeIndented(const TreeNode* node, int indent, std::ostringstream& out) {
     for (const TreeNode* cur = node; cur != nullptr; cur = cur->sibling) {
-        for (int i = 0; i < indent; ++i) {
-            out << "  ";
-        }
+        writeSpaces(indent, out);
         out << formatNodeLine(cur) << '\n';
-        for (const TreeNode* child : cur->child) {
-            if (child != nullptr) {
-                writeIndented(child, indent + 1, out);
+
+        if (cur->kind == NodeKind::IF) {
+            writePart(cur->child[0], "Test", indent + 1, out);
+            writePart(cur->child[1], "Then", indent + 1, out);
+            writePart(cur->child[2], "Else", indent + 1, out);
+        } else if (cur->kind == NodeKind::REPEAT) {
+            writePart(cur->child[0], "Body", indent + 1, out);
+            writePart(cur->child[1], "Until", indent + 1, out);
+        } else {
+            for (const TreeNode* child : cur->child) {
+                if (child != nullptr) {
+                    writeIndented(child, indent + 1, out);
+                }
             }
         }
     }

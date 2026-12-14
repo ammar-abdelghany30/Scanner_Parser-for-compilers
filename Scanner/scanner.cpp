@@ -107,12 +107,19 @@ Token Scanner::getToken() {
 
 
 ScanResult scanSource(const std::string& source) {
-    Scanner s(source);
+    std::string text = source;
+    if (text.size() >= 3 &&
+        static_cast<unsigned char>(text[0]) == 0xEF &&
+        static_cast<unsigned char>(text[1]) == 0xBB &&
+        static_cast<unsigned char>(text[2]) == 0xBF) {
+        text.erase(0, 3);
+    }
+    Scanner scanner(text);
     ScanResult r;
     while (true) {
-        Token t = s.getToken();
+        Token t = scanner.getToken();
         if (t.type == TokenType::END_OF_FILE) break;
-        if (t.type == TokenType::ERROR_TOKEN) { r.warnings.push_back({t.value, s.line()}); continue; }
+        if (t.type == TokenType::ERROR_TOKEN) { r.warnings.push_back({t.value, scanner.line()}); continue; }
         r.tokens.push_back(t);
     }
     return r;

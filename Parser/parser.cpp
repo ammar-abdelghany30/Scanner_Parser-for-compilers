@@ -81,7 +81,7 @@ void Parser::fail(const std::string& expected) const {
         throw ParseError("empty input: expected " + expected);
     }
 
-    std::string message = "position " + std::to_string(pos_ + 1) +
+    std::string message = "token " + std::to_string(pos_ + 1) +
                           ": expected " + expected + ", found ";
     if (atEnd()) {
         message += "end of input";
@@ -125,7 +125,7 @@ TreeNode* Parser::statement() {
     if (check(TokenType::IDENTIFIER)) return assignStmt();
     if (check(TokenType::READ))       return readStmt();
     if (check(TokenType::WRITE))      return writeStmt();
-    fail("statement");
+    fail("a statement");
 }
 
 // if-stmt -> 'if' exp 'then' stmt-sequence [ 'else' stmt-sequence ] 'end'
@@ -231,7 +231,7 @@ TreeNode* Parser::factor() {
     if (check(TokenType::IDENTIFIER)) {
         return makeNode(NodeKind::ID, advance().value);
     }
-    fail("expression factor");
+    fail("a number, an identifier or '('");
 }
 
 ParseResult parseTokens(const std::vector<Token>& tokens) {
