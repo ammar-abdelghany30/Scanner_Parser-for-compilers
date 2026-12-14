@@ -18,7 +18,7 @@ Both executables are available in **GitHub Releases** . They are statically link
 ![scanner.exe console prompt](docs/scanner_cli.png)
 
 - Download `scanner.exe` from **Releases** .
-- **Important:** When running `scanner.exe` by double-clicking or passing a file name without a full path, **place your input `.txt` file in the same directory as `scanner.exe`**.
+- **Important:** When running `scanner.exe` by double-clicking or passing a file name , **place your input `.txt` file in the same directory as `scanner.exe`**.
 - **Usage:**
   - **Double-click / no arguments:** prompts for the input file name and output file name (press `Enter` to default to `output.txt`).
   - **Command line:**
